@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Civilization Simulator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="data/illustrations.css"/>
+</head>
+<body>
+
+  <div class="bg-layer">
+    <div class="vignette"></div>
+    <div class="noise"></div>
+  </div>
+
+  <!-- ─── LANGUAGE + MODE + CHARACTER SELECT (single flow) ─── -->
+  <div class="lang-screen" id="lang-screen">
+
+    <!-- Step 1: Language -->
+    <div class="lang-card" id="lang-step">
+      <div class="lang-ornament">⚜</div>
+      <h1 class="lang-title">CIVILIZATION</h1>
+      <div class="lang-subtitle-en">A Chronicle of Decisions</div>
+      <div class="lang-subtitle-tr">Kararların Tarihi</div>
+      <div class="lang-divider"></div>
+      <div class="lang-prompt">Choose your language / Dilinizi seçin</div>
+      <div class="lang-buttons">
+        <button class="lang-btn" id="btn-en">
+          <span class="lang-flag">🇬🇧</span>
+          <span class="lang-name">English</span>
+        </button>
+        <button class="lang-btn" id="btn-tr">
+          <span class="lang-flag">🇹🇷</span>
+          <span class="lang-name">Türkçe</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Mode select -->
+    <div class="mode-step hidden" id="mode-step">
+      <div class="mode-step-header">
+        <div class="char-ornament">⚜</div>
+        <h2 class="mode-step-title" id="mode-step-title">SELECT MODE</h2>
+        <p class="mode-step-subtitle" id="mode-step-subtitle">How do you want to play?</p>
+      </div>
+      <div class="mode-cards" id="mode-cards">
+        <div class="mode-card" id="mode-card-story">
+          <div class="mode-card-icon">📜</div>
+          <div class="mode-card-name" id="mode-name-story">Story Mode</div>
+          <div class="mode-card-desc" id="mode-desc-story">Choose a character. Face milestone decisions at Years 5, 10, 15, 20 and 25. Your choices are remembered.</div>
+          <button class="mode-card-btn" id="mode-btn-story">Begin Story</button>
+        </div>
+        <div class="mode-card" id="mode-card-endless">
+          <div class="mode-card-icon">∞</div>
+          <div class="mode-card-name" id="mode-name-endless">Endless Mode</div>
+          <div class="mode-card-desc" id="mode-desc-endless">No character. No arc. Just you and an unbroken stream of decisions — as long as your civilization survives.</div>
+          <button class="mode-card-btn" id="mode-btn-endless">Begin Endless</button>
+        </div>
+        <div class="mode-card" id="mode-card-hard">
+          <div class="mode-card-icon">☠</div>
+          <div class="mode-card-name" id="mode-name-hard">Hard Mode</div>
+          <div class="mode-card-desc" id="mode-desc-hard">You see only which stats are affected — not how much, or in which direction. No numbers. No bars. Just consequences.</div>
+          <button class="mode-card-btn" id="mode-btn-hard">Begin Hard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Character select (Story only) -->
+    <div class="char-step hidden" id="char-step">
+      <div class="char-step-header">
+        <div class="char-ornament">⚜</div>
+        <h2 class="char-step-title" id="char-step-title">CHOOSE YOUR PATH</h2>
+        <p class="char-step-subtitle" id="char-step-subtitle">Who will you be in the city of Aethon?</p>
+      </div>
+      <div class="char-cards" id="char-cards"></div>
+    </div>
+
+  </div>
+
+  <!-- ─── GAME ─── -->
+  <div class="app hidden" id="app">
+
+    <header class="game-header">
+      <div class="header-inner">
+        <div class="title-block">
+          <h1 class="game-title" id="game-title">CIVILIZATION</h1>
+          <div class="game-subtitle" id="game-subtitle">A Chronicle of Decisions</div>
+        </div>
+        <div class="header-right">
+          <button class="lang-switch-btn" id="lang-switch-btn">🌐 EN / TR</button>
+          <div class="mode-badge hidden" id="mode-badge"></div>
+          <div class="char-badge hidden" id="char-badge"></div>
+          <div class="year-badge hidden" id="year-badge">Year 0</div>
+          <div class="turn-badge" id="turn-counter">Turn 1</div>
+          <button class="restart-btn" id="restart-btn">↺ Restart</button>
+        </div>
+      </div>
+      <div class="header-rule"></div>
+    </header>
+
+    <main class="game-layout">
+
+      <aside class="stats-panel">
+        <div class="panel-label" id="label-realm">REALM STATUS</div>
+        <div class="stats-list">
+          <div class="stat-row">
+            <div class="stat-meta">
+              <span class="stat-icon">👥</span>
+              <span class="stat-name" id="label-population">Population</span>
+              <span class="stat-val" id="stat-population">50</span>
+              <span class="delta-badge" id="delta-population"></span>
+            </div>
+            <div class="stat-track"><div class="stat-bar" id="bar-population" style="width:50%;background:#4ade80"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-meta">
+              <span class="stat-icon">💰</span>
+              <span class="stat-name" id="label-economy">Economy</span>
+              <span class="stat-val" id="stat-economy">50</span>
+              <span class="delta-badge" id="delta-economy"></span>
+            </div>
+            <div class="stat-track"><div class="stat-bar" id="bar-economy" style="width:50%;background:#facc15"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-meta">
+              <span class="stat-icon">⚙️</span>
+              <span class="stat-name" id="label-technology">Technology</span>
+              <span class="stat-val" id="stat-technology">30</span>
+              <span class="delta-badge" id="delta-technology"></span>
+            </div>
+            <div class="stat-track"><div class="stat-bar" id="bar-technology" style="width:30%;background:#60a5fa"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-meta">
+              <span class="stat-icon">⚔️</span>
+              <span class="stat-name" id="label-military">Military</span>
+              <span class="stat-val" id="stat-military">20</span>
+              <span class="delta-badge" id="delta-military"></span>
+            </div>
+            <div class="stat-track"><div class="stat-bar" id="bar-military" style="width:20%;background:#f87171"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-meta">
+              <span class="stat-icon">😊</span>
+              <span class="stat-name" id="label-happiness">Happiness</span>
+              <span class="stat-val" id="stat-happiness">60</span>
+              <span class="delta-badge" id="delta-happiness"></span>
+            </div>
+            <div class="stat-track"><div class="stat-bar" id="bar-happiness" style="width:60%;background:#c084fc"></div></div>
+          </div>
+        </div>
+        <div class="threshold-guide">
+          <div class="tg-title" id="label-thresholds">THRESHOLDS</div>
+          <div class="tg-row win" id="label-win-threshold">▲ Any stat ≥ 120 → Victory</div>
+          <div class="tg-row lose" id="label-lose-threshold">▼ Any stat ≤ 0 → Defeat</div>
+        </div>
+
+        <!-- Investment tracker — shown only when active investments exist -->
+        <div class="investment-panel hidden" id="investment-panel"></div>
+
+      </aside>
+
+      <section class="event-section">
+        <div class="flavor-text" id="flavor-text"></div>
+        <div class="event-box" id="event-box">
+          <div class="event-scroll-top"></div>
+          <div class="event-category" id="event-category">— EXPLORATION —</div>
+          <p class="event-text" id="event-text">Loading your fate…</p>
+          <div class="choice-buttons" id="choice-buttons"></div>
+          <div class="event-scroll-bottom"></div>
+        </div>
+      </section>
+
+      <aside class="history-panel">
+        <div class="panel-label" id="label-chronicle">CHRONICLE</div>
+        <div class="history-list" id="history-list">
+          <div class="history-empty" id="chronicle-empty">Your decisions will be recorded here.</div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- ─── MINI SCENE OVERLAY ─── -->
+  <div class="mini-scene-overlay hidden" id="mini-scene-overlay">
+    <div class="mini-scene-card" id="mini-scene-card">
+      <div class="mini-scene-text" id="mini-scene-text"></div>
+      <button class="mini-scene-continue" id="mini-scene-continue">▶ Continue</button>
+    </div>
+  </div>
+
+  <!-- ─── END SCREEN ─── -->
+  <div class="end-overlay hidden" id="end-overlay">
+    <div class="end-card" id="end-card">
+
+      <!-- cinematic scene text — typewriter -->
+      <div class="end-scene" id="end-scene"></div>
+
+      <div class="end-divider" id="end-divider"></div>
+
+      <div class="end-bottom" id="end-bottom">
+        <div class="end-badge win" id="end-badge">VICTORY</div>
+        <h2 class="end-title" id="end-title"></h2>
+        <div class="end-turns" id="end-turns"></div>
+        <button class="end-restart-btn" id="end-restart-btn">Begin Anew</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="data/events.js"></script>
+  <script src="data/events_tr.js"></script>
+  <script src="data/consequences.js"></script>
+  <script src="data/consequences_tr.js"></script>
+  <script src="data/endings.js"></script>
+  <script src="data/illustrations.js"></script>
+  <script src="data/choice_scenes.js"></script>
+  <script src="data/investments.js"></script>
+  <script src="data/investments_tr.js"></script>
+  <script src="data/chain_events.js"></script>
+  <script src="data/scenarios.js"></script>
+  <script src="script.js"></script>
+  <!-- Investment activation overlay -->
+  <div class="inv-overlay hidden" id="inv-overlay">
+    <div class="inv-overlay-card" id="inv-overlay-card">
+      <div class="inv-overlay-icon" id="inv-overlay-icon"></div>
+      <div class="inv-overlay-type" id="inv-overlay-type"></div>
+      <div class="inv-overlay-label" id="inv-overlay-label"></div>
+      <div class="inv-overlay-divider"></div>
+      <div class="inv-overlay-desc" id="inv-overlay-desc"></div>
+      <div class="inv-overlay-effect" id="inv-overlay-effect"></div>
+      <button class="inv-overlay-btn" id="inv-overlay-btn">Continue</button>
+    </div>
+  </div>
+
+</body>
+</html>
